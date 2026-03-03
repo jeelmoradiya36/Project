@@ -1,0 +1,104 @@
+{% include "irondecine/header.html" %}
+{% load static %}
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+
+
+<main class="container">
+
+{% if messages %}
+  <div class="messages">
+    {% for message in messages %}
+      <div class="custom-alert {{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+
+<main class="container">
+  <form method="get" style="text-align:center; margin: 30px 0;">
+    <label>Filter by:</label>
+    <select name="category" onchange="this.form.submit()" style="margin-right:10px;">
+      <option value="">All Categories</option>
+      {% for key, value in events.paginator.object_list.model.CATEGORY_CHOICES %}
+        <option value="{{ key }}" {% if selected_category == key %}selected{% endif %}>{{ value }}</option>
+      {% endfor %}
+    </select>
+    <input type="date" name="date" value="{{ selected_date }}" onchange="this.form.submit()"/>
+  </form>
+
+  <h2 style="text-align:center; margin-top: 40px;">Upcoming Events</h2><br>
+  <section class="profile-eventscards">
+    {% for i in events %}
+      <div class="eventscard">
+        <img src="{{ i.image.url }}" alt="{{ i.title }}">
+        <div class="eventscard-content">
+          <h2>{{ i.title }}</h2>
+          <h3>{{ i.location }} | {{ i.date }}</h3>
+          <p><strong>Time:</strong> {{ i.start_time }} - {{ i.end_time }}</p>
+          <p><strong>Category:</strong> {{ i.get_category_display }}</p>
+          <p><strong>Status:</strong> {{ i.status }}</p>
+          <p><strong>Featured:</strong> {% if i.is_featured %}✅{% else %}❌{% endif %}</p>
+          <p>{{ i.description|truncatewords:25 }}</p>
+          <a href="/register/{{ i.id }}/" class="btn-book">Book Now</a>
+        </div>
+      </div>
+    {% empty %}
+      <p style="text-align:center; font-size: 1.2rem; color: #555; width:100%; margin-top:20px;">
+        😕 No events found in this category.
+      </p>
+    {% endfor %}
+  </section>
+
+  <div style="text-align:center;">
+    <div class="pagination">
+      {% if events.has_previous %}
+        <a href="?{% if selected_category %}category={{ selected_category }}&{% endif %}{% if selected_date %}date={{ selected_date }}&{% endif %}page={{ events.previous_page_number }}">Previous</a>
+      {% endif %}
+      {% for num in events.paginator.page_range %}
+        {% if events.number == num %}
+          <strong>{{ num }}</strong>
+        {% else %}
+          <a href="?{% if selected_category %}category={{ selected_category }}&{% endif %}{% if selected_date %}date={{ selected_date }}&{% endif %}page={{ num }}">{{ num }}</a>
+        {% endif %}
+      {% endfor %}
+      {% if events.has_next %}
+        <a href="?{% if selected_category %}category={{ selected_category }}&{% endif %}{% if selected_date %}date={{ selected_date }}&{% endif %}page={{ events.next_page_number }}">Next</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <h2 style="text-align:center; margin-top: 60px;">Legacy Events</h2><br>
+  <section class="profile-eventscards">
+    {% for e in event %}
+      <div class="eventscard">
+        <img src="{{ e.image.url }}" alt="{{ e.title }}">
+        <div class="eventscard-content">
+          <h2>{{ e.title }}</h2>
+          <h3>{{ e.location }}</h3>
+          <p>{{ e.description|truncatewords:20 }}</p>
+        </div>
+      </div>
+    {% endfor %}
+  </section>
+</main>
+
+
+</main>
+<br>
+
+{% include "irondecine/footer.html" %}
